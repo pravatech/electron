@@ -367,4 +367,37 @@
       }
     }));
   }
+
+  /* ---------- Música de fundo ---------- */
+  // o navegador só deixa tocar som depois de um gesto da pessoa: começa no primeiro clique, toque ou tecla.
+  // Quem parou a música não a ouve de novo ao voltar (fica guardado no navegador).
+  const music = $('#musica'), musicBtn = $('.music');
+  if (music && musicBtn) {
+    const KEY = 'electron-musica';
+    const off = () => { try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } };
+    const remember = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+    music.volume = 0.35;
+    const show = playing => {
+      musicBtn.setAttribute('aria-pressed', String(playing));
+      musicBtn.setAttribute('aria-label', playing ? 'Parar a música de fundo' : 'Tocar a música de fundo');
+    };
+    const play = () => { const p = music.play(); if (p) p.then(() => show(true)).catch(() => show(false)); else show(true); };
+    musicBtn.hidden = false;
+    musicBtn.addEventListener('click', () => {
+      if (music.paused) { remember('on'); play(); }
+      else { remember('off'); music.pause(); show(false); }
+    });
+    const first = e => {
+      ['pointerdown', 'keydown'].forEach(t => removeEventListener(t, first, true));
+      if (musicBtn.contains(e.target) || off()) return;
+      play();
+    };
+    ['pointerdown', 'keydown'].forEach(t => addEventListener(t, first, true));
+    // aba escondida: pausa; ao voltar, retoma se estava tocando
+    let wasPlaying = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { wasPlaying = !music.paused; music.pause(); }
+      else if (wasPlaying) play();
+    });
+  }
 })();

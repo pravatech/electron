@@ -429,6 +429,12 @@
   </div>
 </footer>
 
+<!-- música de fundo: começa no primeiro clique ou toque; o botão flutuante para e volta a tocar -->
+<audio id="musica" src="assets/audio/musica-de-fundo.mp3" loop preload="none"></audio>
+<button class="music" type="button" aria-pressed="false" aria-label="Tocar a música de fundo" hidden>
+  <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg class="music__off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path class="x" d="M13.5 7.5l4 5M17.5 7.5l-4 5"/></svg>
+</button>
 <script src="js/main.js" defer></script>
 </body>
 </html>
