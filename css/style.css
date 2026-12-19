@@ -153,6 +153,7 @@ input[type="text"], input:not([type]), textarea { cursor: text; }
 .nav {
   position: fixed; inset: 0 0 auto; z-index: 50; height: var(--nav);
   background: var(--bg); border-bottom: 1px solid var(--line);
+  overflow: clip; /* nada passa da borda: as faíscas do botão aumentavam a camada do header e o Chrome pintava uma faixa de 4px sob ele */
 }
 /* logo à esquerda, seções no centro, redes e orçamento à direita */
 .nav__bar { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 10px; align-items: center; position: relative; }
