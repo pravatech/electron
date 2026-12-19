@@ -369,7 +369,7 @@
   }
 
   /* ---------- Música de fundo ---------- */
-  // o navegador só deixa tocar som depois de um gesto da pessoa: começa no primeiro clique, toque ou tecla.
+  // tenta tocar assim que o site carrega; se o navegador bloquear o som, começa no primeiro clique, toque ou tecla.
   // Quem parou a música não a ouve de novo ao voltar (fica guardado no navegador).
   const music = $('#musica'), musicBtn = $('.music');
   if (music && musicBtn) {
@@ -389,10 +389,11 @@
     });
     const first = e => {
       ['pointerdown', 'keydown'].forEach(t => removeEventListener(t, first, true));
-      if (musicBtn.contains(e.target) || off()) return;
+      if (musicBtn.contains(e.target) || off() || !music.paused) return;
       play();
     };
     ['pointerdown', 'keydown'].forEach(t => addEventListener(t, first, true));
+    if (!off()) play();
     // aba escondida: pausa; ao voltar, retoma se estava tocando
     let wasPlaying = false;
     document.addEventListener('visibilitychange', () => {
