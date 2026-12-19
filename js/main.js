@@ -37,7 +37,14 @@
     const portrait = matchMedia('(max-aspect-ratio: 4/5)');
     const saveData = !!(navigator.connection && navigator.connection.saveData);
     let userPaused = false, loaded = false, onScreen = true;
-    const source = () => portrait.matches ? video.dataset.videoVertical : (innerWidth > 1100 ? video.dataset.videoLarge : video.dataset.videoMedium);
+    // 1440p só onde aparece: tela com mais de 2000 pixels reais de largura e internet que aguenta
+    const slow = !!(navigator.connection && navigator.connection.downlink && navigator.connection.downlink < 6);
+    const source = () => {
+      const d = video.dataset;
+      if (portrait.matches) return d.videoVertical;
+      if (innerWidth <= 1100) return d.videoMedium;
+      return innerWidth * (devicePixelRatio || 1) > 2000 && !slow ? d.videoXlarge : d.videoLarge;
+    };
     if (portrait.matches && video.dataset.posterVertical) video.poster = video.dataset.posterVertical;
     const setBtn = paused => {
       pauseHero.setAttribute('aria-pressed', String(paused));
