@@ -63,8 +63,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 0; -webkit-text-size-adjust:
 .js .hero__video, .js .hero__media { transition: filter 2.6s cubic-bezier(.3, 0, .2, 1); }
 .js .hero:not(.is-dawn) .hero__media { filter: brightness(.3) saturate(.5) hue-rotate(-24deg); }
 .hero__dawn {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0;
-  background: radial-gradient(60% 55% at 50% 100%, rgba(249, 159, 27, .75), rgba(249, 159, 27, .18) 45%, transparent 72%);
+  /* passa 30% do fim do hero: ao subir, a luz não deixa uma faixa reta mais escura embaixo */
+  position: absolute; inset: 0 0 -30%; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(60% 42% at 50% 77%, rgba(249, 159, 27, .75), rgba(249, 159, 27, .18) 45%, transparent 72%);
   transform: translateY(40%);
 }
 .hero.is-dawn .hero__dawn { animation: dawn 3.4s cubic-bezier(.3, 0, .2, 1) forwards; }
@@ -77,8 +78,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 0; -webkit-text-size-adjust:
 .hero.is-in .hero__a .c { opacity: 1; filter: blur(0); transform: none; transition: opacity .7s ease, filter .9s ease, transform .9s var(--ease-out); transition-delay: calc(.7s + var(--k) * 32ms); }
 .hero__a .w { display: inline-block; white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-/* quadradinhos da saída do hero (desenhados pelo main.js ao rolar) */
-.hero__tiles { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 
 /* barra de rolagem no azul claro da Electron, sobre um trilho claro */
 html { scrollbar-color: var(--cyan) var(--surface); }
@@ -718,7 +717,7 @@ h2 .rv { display: block; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .hero.is-in .ltr { animation: none; }
   .js .hero:not(.is-dawn) .hero__media { filter: none; }
-  .hero__dawn, .hero__tiles { display: none; }
+  .hero__dawn { display: none; }
   .js .hero .hero__a .c { opacity: 1; filter: none; transform: none; }
   .js .hero .ltr, .js .hero .hero__copy > *, .js .hero .hero__aside, .js .hero .hero__foot { transform: none; opacity: 1; }
   .btn:hover { animation: none !important; transform: none; }
