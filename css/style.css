@@ -58,6 +58,28 @@ html { scroll-behavior: smooth; scroll-padding-top: 0; -webkit-text-size-adjust:
 /* onde a margem da página é estreita, a linha de informações do hero abre espaço para o botão da música */
 .hero__facts { padding-left: max(0px, calc(84px - (100vw - min(100vw - 2 * var(--gut), 1280px)) / 2)); }
 
+/* ---------- Hero: amanhecer, título e saída ---------- */
+/* o vídeo começa escuro e frio, como de madrugada, e o sol nasce até a cor normal */
+.js .hero__video, .js .hero__media { transition: filter 2.6s cubic-bezier(.3, 0, .2, 1); }
+.js .hero:not(.is-dawn) .hero__media { filter: brightness(.3) saturate(.5) hue-rotate(-24deg); }
+.hero__dawn {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(60% 55% at 50% 100%, rgba(249, 159, 27, .75), rgba(249, 159, 27, .18) 45%, transparent 72%);
+  transform: translateY(40%);
+}
+.hero.is-dawn .hero__dawn { animation: dawn 3.4s cubic-bezier(.3, 0, .2, 1) forwards; }
+@keyframes dawn { 0% { opacity: 0; transform: translateY(40%); } 45% { opacity: .85; } 100% { opacity: .22; transform: translateY(-6%); } }
+/* "energia!" na cor do sol */
+.hero__a em { font-style: normal; color: var(--sun); }
+/* o título surge letra por letra, saindo do desfoque */
+.hero__a .c { display: inline-block; white-space: pre; }
+.js .hero .hero__a .c { opacity: 0; filter: blur(14px); transform: translateY(.18em); }
+.hero.is-in .hero__a .c { opacity: 1; filter: blur(0); transform: none; transition: opacity .7s ease, filter .9s ease, transform .9s var(--ease-out); transition-delay: calc(.7s + var(--k) * 32ms); }
+.hero__a .w { display: inline-block; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* quadradinhos da saída do hero (desenhados pelo main.js ao rolar) */
+.hero__tiles { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+
 /* barra de rolagem no azul claro da Electron, sobre um trilho claro */
 html { scrollbar-color: var(--cyan) var(--surface); }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
@@ -279,11 +301,35 @@ input[type="text"], input:not([type]), textarea { cursor: text; }
 .hero__copy { padding-bottom: 6px; }
 .hero h1 { font-weight: 600; letter-spacing: -.025em; }
 .hero__q { display: block; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.35; font-weight: 500; color: rgba(255, 255, 255, .84); letter-spacing: -.005em; max-width: 22em; margin-bottom: 14px; }
-.hero__a { display: block; font-size: clamp(34px, 3.4vw, 54px); line-height: 1.02; max-width: 9.5em; }
+.hero__a { display: block; font-size: clamp(40px, 5.4vw, 92px); line-height: .98; letter-spacing: -.035em; max-width: 9em; }
 
 
 .hero__aside { display: grid; gap: 22px; padding-bottom: 6px; justify-self: end; max-width: 30em; }
-.hero__lead { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; max-width: 26em; color: rgba(255, 255, 255, .92); }
+.hero__lead { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.55; max-width: 31em; color: rgba(255, 255, 255, .92); margin: clamp(16px, 2.2vh, 24px) 0 clamp(18px, 2.6vh, 28px); }
+/* cartão das etapas (sólido, sem vidro) */
+.hero__card {
+  align-self: end; width: min(100%, 360px); gap: 0; padding: 20px 20px 16px; border-radius: 18px;
+  background: rgba(8, 26, 31, .86); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .6);
+  text-shadow: none;
+}
+.hero__card-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .6); margin: 0 0 12px; }
+.hero__card-top span:first-child { color: #fff; font-weight: 600; letter-spacing: .02em; text-transform: none; font-size: 16px; }
+.hero__steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.hero__steps li { position: relative; display: grid; grid-template-columns: 34px 1fr; align-items: center; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .55); }
+.hero__steps b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero__steps span { font-size: 15px; font-weight: 500; }
+/* barra de progresso de cada etapa: acende uma depois da outra, num ciclo de 10 s */
+.hero__steps i { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--sun); transform: scaleX(0); transform-origin: left; }
+.hero.is-in .hero__steps i { animation: step-bar 10s linear infinite; animation-delay: calc(1.6s + var(--n) * 2.5s); }
+.hero.is-in .hero__steps li { animation: step-on 10s linear infinite; animation-delay: calc(1.6s + var(--n) * 2.5s); }
+.hero.is-still .hero__steps i, .hero.is-still .hero__steps li { animation-play-state: paused; }
+@keyframes step-bar { 0% { transform: scaleX(0); } 25% { transform: scaleX(1); } 26%, 100% { transform: scaleX(0); } }
+@keyframes step-on { 0%, 25% { color: #fff; } 26%, 100% { color: rgba(255, 255, 255, .55); } }
+.hero__card-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--sun); text-decoration: none; }
+.hero__card-link svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
+.hero__card-link:hover svg { transform: translateX(3px); }
+@media (max-width: 899px) { .hero__card { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero.is-in .hero__steps i, .hero.is-in .hero__steps li { animation: none; } .hero__steps li:first-child { color: #fff; } }
 /* sombra escura e suave no que é branco sobre o vídeo, para destacar do fundo */
 .hero__word { filter: drop-shadow(0 2px 3px rgba(8, 26, 31, .4)) drop-shadow(0 6px 20px rgba(8, 26, 31, .42)); }
 .hero__copy, .hero__lead, .hero__facts { text-shadow: 0 1px 2px rgba(8, 26, 31, .6), 0 2px 16px rgba(8, 26, 31, .6); }
@@ -671,6 +717,9 @@ h2 .rv { display: block; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .hero.is-in .ltr { animation: none; }
+  .js .hero:not(.is-dawn) .hero__media { filter: none; }
+  .hero__dawn, .hero__tiles { display: none; }
+  .js .hero .hero__a .c { opacity: 1; filter: none; transform: none; }
   .js .hero .ltr, .js .hero .hero__copy > *, .js .hero .hero__aside, .js .hero .hero__foot { transform: none; opacity: 1; }
   .btn:hover { animation: none !important; transform: none; }
   .btn:hover::before { animation: none !important; opacity: 0; }

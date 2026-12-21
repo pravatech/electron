@@ -59,6 +59,8 @@
       pauseHero.addEventListener('click', () => {
         if (!loaded || video.paused) { userPaused = false; play(); setBtn(false); }
         else { userPaused = true; video.pause(); setBtn(true); }
+        // o botão também para o cartão das etapas
+        const h = $('.hero'); if (h) h.classList.toggle('is-still', userPaused);
       });
     }
     // com movimento reduzido ou economia de dados fica o quadro parado; o botão toca se a pessoa quiser
@@ -71,6 +73,28 @@
       if (onScreen) play(); else video.pause();
     }).observe(video);
   }
+
+  /* ---------- Título do hero: letra por letra ---------- */
+  // cada letra num span, sem duplicar o texto (o Google e os leitores de tela leem a frase inteira)
+  $$('[data-split]').forEach(node => {
+    let k = 0;
+    const build = (src, into) => {
+      [...src.childNodes].forEach(ch => {
+        if (ch.nodeType === 3) {
+          ch.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { into.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span'); w.className = 'w';
+            [...part].forEach(letter => { const c = document.createElement('span'); c.className = 'c'; c.style.setProperty('--k', k++); c.textContent = letter; w.appendChild(c); });
+            into.appendChild(w);
+          });
+        } else { const copy = ch.cloneNode(false); build(ch, copy); into.appendChild(copy); }
+      });
+    };
+    const visual = document.createDocumentFragment();
+    build(node, visual);
+    node.replaceChildren(visual);
+  });
 
   /* ---------- Entrada do hero ---------- */
   const hero = $('.hero');
@@ -85,8 +109,55 @@
   const fontReady = document.fonts && document.fonts.load
     ? Promise.race([document.fonts.load('600 40px "Gabarito"'), new Promise(r => setTimeout(r, 2000))])
     : Promise.resolve();
+
   fontReady.then(start);
   setTimeout(start, 2500);
+  // o amanhecer começa já, sem esperar a fonte: nada de tela escura parada
+  if (hero) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-dawn')));
+
+  /* ---------- Saída do hero em quadradinhos ---------- */
+  // ao rolar, a parte de baixo do hero vira, quadradinho por quadradinho, a cor de fundo da seção seguinte
+  const tiles = $('.hero__tiles');
+  if (tiles && hero && !reduce.matches) {
+    const ctx = tiles.getContext('2d');
+    const next = hero.nextElementSibling;
+    let W = 0, H = 0, size = 0, cols = 0, rows = 0, seeds = [], color = '#f6f4ee', pending = 0;
+    const rand = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const measure = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = hero.clientWidth; H = hero.clientHeight;
+      tiles.width = Math.round(W * dpr); tiles.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      size = W < 700 ? 34 : 52;
+      cols = Math.ceil(W / size); rows = Math.ceil(H / size);
+      seeds = Array.from({ length: cols * rows }, (_, i) => rand(i));
+      if (next) { const bg = getComputedStyle(next).backgroundColor; color = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : getComputedStyle(document.body).backgroundColor; }
+      draw();
+    };
+    const draw = () => {
+      pending = 0;
+      // 0 com o hero inteiro na tela, 1 quando ele já subiu 85% da altura
+      const p = Math.min(1, Math.max(0, scrollY / (H * 0.85)));
+      ctx.clearRect(0, 0, W, H);
+      if (p <= 0) return;
+      ctx.fillStyle = color;
+      for (let r = 0; r < rows; r++) {
+        const fromBottom = (rows - 1 - r) / Math.max(1, rows - 1);
+        for (let c = 0; c < cols; c++) {
+          // de baixo para cima, com um pouco de acaso em cada quadradinho
+          const t = fromBottom * 0.72 + seeds[r * cols + c] * 0.28;
+          const a = Math.min(1, Math.max(0, (p * 1.25 - t) / 0.12));
+          if (a <= 0) continue;
+          ctx.globalAlpha = a;
+          ctx.fillRect(c * size, r * size, size + 0.5, size + 0.5);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+    addEventListener('scroll', () => { if (!pending && scrollY < H * 1.1) pending = requestAnimationFrame(draw); }, { passive: true });
+    addEventListener('resize', () => requestAnimationFrame(measure));
+    measure();
+  }
 
   /* ---------- Clique no logo: as letras do ELECTRON caem de novo ---------- */
   // some com as letras no clique e solta a queda quando a página chega ao topo

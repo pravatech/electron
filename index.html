@@ -30,7 +30,7 @@
 <link rel="preload" as="image" href="assets/video/hero-poster.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/video/hero-poster-vertical.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js', 'm-enter')</script>
+<script>document.documentElement.classList.add('js', 'm-enter');</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -142,6 +142,7 @@
   <section class="hero" id="topo" aria-labelledby="hero-title" data-enter>
     <!-- vídeo de fundo: o main.js escolhe a versão (vertical no celular, 720p, 1080p ou 1440p) e não carrega com movimento reduzido ou economia de dados -->
     <div class="hero__media" aria-hidden="true">
+      <div class="hero__dawn"></div>
       <video class="hero__video" muted loop playsinline preload="none" poster="assets/video/hero-poster.webp" data-video-vertical="assets/video/hero-vertical.mp4" data-video-medium="assets/video/hero-720.mp4" data-video-large="assets/video/hero-1080.mp4" data-video-xlarge="assets/video/hero-1440.mp4" data-poster-vertical="assets/video/hero-poster-vertical.webp"></video>
     </div>
     <div class="wrap hero__wrap">
@@ -151,16 +152,25 @@
         <div class="hero__copy">
           <h1 id="hero-title">
             <span class="hero__q">Cansado de perder seu dinheiro na conta de luz?</span>
-            <span class="hero__a">Gere sua própria energia!</span>
+            <span class="hero__a" data-split>Gere sua própria <em>energia!</em></span>
           </h1>
-        </div>
-
-        <div class="hero__aside">
           <p class="hero__lead">Sistemas de energia solar fotovoltaica para casas, comércios e propriedades rurais em Bambuí e região, do projeto à ligação com a Cemig.</p>
           <div class="btn-row">
             <a class="btn btn--knock" href="#como-funciona"><span>Ver como funciona</span><svg class="btn__arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
+
+        <!-- cartão das etapas: as quatro etapas reais, uma acendendo depois da outra -->
+        <aside class="hero__aside hero__card" aria-labelledby="hc-title">
+          <p class="hero__card-top"><span id="hc-title">Do pedido à ligação</span><span>4 etapas</span></p>
+          <ol class="hero__steps">
+            <li style="--n:0"><b>01</b><span>Mande a conta de luz</span><i></i></li>
+            <li style="--n:1"><b>02</b><span>Visita técnica</span><i></i></li>
+            <li style="--n:2"><b>03</b><span>Projeto e pedido à Cemig</span><i></i></li>
+            <li style="--n:3"><b>04</b><span>Instalação e ligação</span><i></i></li>
+          </ol>
+          <a class="hero__card-link" href="#etapas">Ver as etapas<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </aside>
       </div>
 
       <div class="hero__foot">
@@ -176,6 +186,8 @@
         </button>
       </div>
     </div>
+    <!-- saída do hero: ao rolar, o vídeo se desfaz em quadradinhos na cor da seção seguinte -->
+    <canvas class="hero__tiles" aria-hidden="true"></canvas>
   </section>
 
   <!-- SOLUÇÕES -->
