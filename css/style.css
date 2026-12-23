@@ -333,6 +333,18 @@ input[type="text"], input:not([type]), textarea { cursor: text; }
   .hero__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); }
   .hero__a { font-size: clamp(33px, 3.7vw, 60px); line-height: 1.05; max-width: none; white-space: nowrap; }
 }
+/* bloco de baixo mais compacto e mais perto do rodapé: abre espaço entre ele e o ELECTRON */
+@media (min-width: 900px) {
+  .hero { padding-top: calc(var(--nav) + clamp(14px, 2.4vh, 32px)); padding-bottom: 14px; }
+  .hero__copy, .hero__aside { padding-bottom: 0; }
+  .hero__q { margin-bottom: 8px; }
+  .hero__lead { max-width: 38em; margin: 10px 0 18px; line-height: 1.45; }
+  .hero__card { padding: 16px 20px 14px; }
+  .hero__card-top { margin-bottom: 8px; }
+  .hero__steps li { padding: 6px 0; }
+  .hero__card-link { margin-top: 6px; }
+  .hero__foot { margin-top: 18px; padding-top: 10px; }
+}
 /* sombra escura e suave no que é branco sobre o vídeo, para destacar do fundo */
 .hero__word { filter: drop-shadow(0 2px 3px rgba(8, 26, 31, .4)) drop-shadow(0 6px 20px rgba(8, 26, 31, .42)); }
 .hero__copy, .hero__lead, .hero__facts { text-shadow: 0 1px 2px rgba(8, 26, 31, .6), 0 2px 16px rgba(8, 26, 31, .6); }
