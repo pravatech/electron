@@ -328,6 +328,11 @@ input[type="text"], input:not([type]), textarea { cursor: text; }
 .hero__card-link:hover svg { transform: translateX(3px); }
 @media (max-width: 899px) { .hero__card { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero.is-in .hero__steps i, .hero.is-in .hero__steps li { animation: none; } .hero__steps li:first-child { color: var(--ink); } }
+/* no computador o título fica em uma linha só e deixa mais vídeo à mostra */
+@media (min-width: 900px) {
+  .hero__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); }
+  .hero__a { font-size: clamp(33px, 3.7vw, 60px); line-height: 1.05; max-width: none; white-space: nowrap; }
+}
 /* sombra escura e suave no que é branco sobre o vídeo, para destacar do fundo */
 .hero__word { filter: drop-shadow(0 2px 3px rgba(8, 26, 31, .4)) drop-shadow(0 6px 20px rgba(8, 26, 31, .42)); }
 .hero__copy, .hero__lead, .hero__facts { text-shadow: 0 1px 2px rgba(8, 26, 31, .6), 0 2px 16px rgba(8, 26, 31, .6); }
